@@ -83,8 +83,14 @@ check_runtime_libs() {
     return 0
   fi
   local missing_libs=()
-  printf '%s\n' "$cache" | grep -q 'libgtk-4\.so\.1' || missing_libs+=("libgtk-4.so.1 (GTK 4)")
-  printf '%s\n' "$cache" | grep -q 'libgtk4-layer-shell\.so\.0' || missing_libs+=("libgtk4-layer-shell.so.0 (gtk4-layer-shell)")
+  case "$cache" in
+    *libgtk-4.so.1*) ;;
+    *) missing_libs+=("libgtk-4.so.1 (GTK 4)") ;;
+  esac
+  case "$cache" in
+    *libgtk4-layer-shell.so.0*) ;;
+    *) missing_libs+=("libgtk4-layer-shell.so.0 (gtk4-layer-shell)") ;;
+  esac
   if [ ${#missing_libs[@]} -gt 0 ]; then
     echo "Missing required runtime libraries:" >&2
     printf '  - %s\n' "${missing_libs[@]}" >&2
