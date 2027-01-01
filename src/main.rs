@@ -76,6 +76,10 @@ enum Command {
     Start,
     /// Dừng daemon qua systemd user (`systemctl --user stop phonedrop.service`)
     Stop,
+    /// Bật tự khởi động daemon cùng phiên qua systemd user (`systemctl --user enable phonedrop.service`)
+    Enable,
+    /// Tắt tự khởi động daemon cùng phiên qua systemd user (`systemctl --user disable phonedrop.service`)
+    Disable,
 }
 
 const SYSTEMD_UNIT: &str = "phonedrop.service";
@@ -89,6 +93,8 @@ fn main() -> ExitCode {
     match cli.command {
         Some(Command::Start) => return run_systemctl("start"),
         Some(Command::Stop) => return run_systemctl("stop"),
+        Some(Command::Enable) => return run_systemctl("enable"),
+        Some(Command::Disable) => return run_systemctl("disable"),
         _ => {}
     }
 
@@ -309,7 +315,7 @@ fn command_to_ipc(cmd: &Command) -> Option<IpcRequest> {
         Command::Toggle => Some(IpcRequest::Toggle),
         Command::Settings => Some(IpcRequest::Settings),
         Command::Status => Some(IpcRequest::Status),
-        Command::Start | Command::Stop => None,
+        Command::Start | Command::Stop | Command::Enable | Command::Disable => None,
     }
 }
 

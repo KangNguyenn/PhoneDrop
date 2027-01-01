@@ -52,6 +52,7 @@ CLI:
 
 - `phonedrop show | hide | toggle | status | settings`: điều khiển daemon đang chạy qua IPC (dự phòng khi không dùng được cảm biến mép).
 - `phonedrop start | stop`: khởi động / dừng daemon qua systemd user (`systemctl --user start|stop phonedrop.service`).
+- `phonedrop enable | disable`: bật / tắt tự khởi động dịch vụ qua systemd user (`systemctl --user enable|disable phonedrop.service`).
 
 ## Cấu hình
 
