@@ -15,19 +15,15 @@ Debian/Ubuntu: `sudo apt-get install -y libgtk-4-1 libgtk4-layer-shell0 kdeconne
 Fedora: `sudo dnf install -y gtk4 gtk4-layer-shell kde-connect`  
 openSUSE: `sudo zypper install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect-kde`  
 
-## Install & Update
+## Install & Update (From Binary Release)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash
 ```
 
-Re-run the same command to update to the latest version.
+If runtime libraries (`gtk4`, `gtk4-layer-shell`) are missing, the script auto-detects your distro and prompts before installing them with `sudo`/`doas`.
 
-The script downloads the prebuilt binary (`linux-x86_64`) from GitHub Releases (verifying `SHA256SUMS`), installs it to `~/.local/bin/phonedrop`, installs the systemd user service `phonedrop.service`, and enables and restarts it. If runtime libraries (`gtk4`, `gtk4-layer-shell`) are missing, the script auto-detects your distro (`arch`, `debian`, `fedora`, `opensuse`) and prompts via `/dev/tty` before installing them with `sudo`/`doas`.
-
-Options:
-- Auto-install dependencies without prompting: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --install-deps` (or set `PHONEDROP_INSTALL_DEPS=1`).
-- Or run `./install.sh` directly inside an extracted GitHub Release tarball (installs locally without re-downloading).
+Or run `./install.sh` directly inside an extracted GitHub Release tarball.
 
 Check status / logs:
 
@@ -36,32 +32,9 @@ systemctl --user status phonedrop.service
 journalctl --user -u phonedrop.service -f
 ```
 
-If the service cannot find your display: `systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP`, then restart the service.
-
 ## Build from Source
 
 Requires `git`, Rust/Cargo (`rustup`), `pkg-config`, and development packages (`-dev`) for `gtk4` and `gtk4-layer-shell`:
-
-- Arch: `sudo pacman -S --needed git rust pkgconf gtk4 gtk4-layer-shell`  
-- Debian/Ubuntu: `sudo apt-get install -y git cargo pkg-config libgtk-4-dev libgtk4-layer-shell-dev`  
-- Fedora: `sudo dnf install -y git cargo pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel`  
-- openSUSE: `sudo zypper install -y git cargo pkg-config gtk4-devel gtk4-layer-shell-devel`  
-
-### Option 1: Use `update.sh` (auto clone/pull, build, install & clean up)
-
-Run directly from GitHub (clones into a temporary directory, builds, installs, and removes the temporary directory):
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/update.sh | bash
-```
-
-Or if you already cloned the repository, run it inside the repository folder (runs `git pull --ff-only`, builds, installs, and runs `cargo clean`):
-
-```bash
-./update.sh
-```
-
-### Option 2: Manual Cargo Build
 
 ```bash
 git clone https://github.com/KangNguyenn/PhoneDrop.git
@@ -94,19 +67,6 @@ CLI:
 - `phonedrop show | hide | toggle | status | settings`: control the running daemon via IPC (useful as a fallback when edge sensing is unavailable).
 - `phonedrop start | stop`: start / stop the daemon via systemd user (`systemctl --user start|stop phonedrop.service`).
 - `phonedrop enable | disable`: enable / disable autostart via systemd user (`systemctl --user enable|disable phonedrop.service`).
-
-## Configuration
-
-Via CLI flags, environment variables, or `~/.config/phonedrop/config.toml`:
-
-| Variable | Description | Default |
-|---|---|---|
-| `PHONEDROP_EDGE` | `bottom` / `top` / `left` / `right` / `none` | `bottom` |
-| `PHONEDROP_EDGE_DELAY_MS` | activation delay (ms) | `150` |
-| `PHONEDROP_OPACITY` | overlay opacity 0.2–1.0 | `1.0` |
-| `PHONEDROP_LANG` | `vi` / `en` | `en` |
-
-To configure variables for the service, uncomment the `Environment=` lines in `~/.config/systemd/user/phonedrop.service`, then run `systemctl --user daemon-reload && systemctl --user restart phonedrop.service`.
 
 ## License
 
