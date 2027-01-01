@@ -2,21 +2,18 @@
 
 Kéo-thả file và liên kết web từ máy tính Linux sang điện thoại qua [KDE Connect](https://kdeconnect.kde.org/). Kéo nội dung chạm mép màn hình, lớp phủ hiện ra, thả vào vùng gửi là xong.
 
-Không cần `sudo` và không cần quyền group `input`. Dựa trên `wlr-layer-shell` (không hỗ trợ GNOME).
+Dựa trên `wlr-layer-shell` (không hỗ trợ GNOME).
 
 ## Yêu cầu
 
-- Runtime: `gtk4`, `gtk4-layer-shell`, `kdeconnect` (đã ghép đôi với điện thoại)
-- Công cụ tải: `curl` (hoặc `wget`) và `tar`
+`gtk4`, `gtk4-layer-shell`, `kdeconnect` (đã ghép đôi với điện thoại)
 
-Arch: `sudo pacman -S --needed gtk4 gtk4-layer-shell kdeconnect`
-Debian/Ubuntu: `sudo apt-get install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect`
-Fedora: `sudo dnf install -y gtk4 gtk4-layer-shell kde-connect`
-openSUSE: `sudo zypper install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect-kde`
+Arch: `sudo pacman -S --needed gtk4 gtk4-layer-shell kdeconnect`  
+Debian/Ubuntu: `sudo apt-get install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect`  
+Fedora: `sudo dnf install -y gtk4 gtk4-layer-shell kde-connect`  
+openSUSE: `sudo zypper install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect-kde`  
 
-*(Không cần Rust/Cargo hay các gói `-dev` khi cài từ bản phát hành sẵn.)*
-
-## Cài đặt & Cập nhật (1 lệnh)
+## Cài đặt & Cập nhật
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash
@@ -28,12 +25,6 @@ Script sẽ tự tải binary dựng sẵn (`linux-x86_64`) từ GitHub Releases
 
 Tùy chọn:
 - Tự động cài dependencies không cần hỏi: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --install-deps` (hoặc đặt `PHONEDROP_INSTALL_DEPS=1`).
-- Cài một phiên bản cụ thể: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | PHONEDROP_VERSION=v0.2.0 bash`.
-- Tự build từ mã nguồn (dùng cho kiến trúc khác `x86_64` hoặc máy distro cũ; cần `git`, Rust/Cargo, `pkg-config` và các gói `-dev`):
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --from-source
-  ```
-  Biến tùy chọn khi build từ nguồn: `PHONEDROP_REPO_URL`, `PHONEDROP_REF` (nhánh/tag).
 - Hoặc chạy `./install.sh` trực tiếp trong thư mục tarball đã giải nén từ GitHub Releases (cài thẳng không cần tải lại).
 
 Xem trạng thái / log:
@@ -49,10 +40,10 @@ Nếu service không thấy màn hình: `systemctl --user import-environment WAY
 
 Cần `git`, Rust/Cargo (`rustup`), `pkg-config` và các gói phát triển (`-dev`) cho `gtk4`, `gtk4-layer-shell`:
 
-- Arch: `sudo pacman -S --needed git rust pkgconf gtk4 gtk4-layer-shell`
-- Debian/Ubuntu: `sudo apt-get install -y git cargo pkg-config libgtk-4-dev libgtk4-layer-shell-dev`
-- Fedora: `sudo dnf install -y git cargo pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel`
-- openSUSE: `sudo zypper install -y git cargo pkg-config gtk4-devel gtk4-layer-shell-devel`
+- Arch: `sudo pacman -S --needed git rust pkgconf gtk4 gtk4-layer-shell`  
+- Debian/Ubuntu: `sudo apt-get install -y git cargo pkg-config libgtk-4-dev libgtk4-layer-shell-dev`  
+- Fedora: `sudo dnf install -y git cargo pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel`  
+- openSUSE: `sudo zypper install -y git cargo pkg-config gtk4-devel gtk4-layer-shell-devel`  
 
 ### Cách 1: Dùng script `update.sh` (tự clone/pull, build, cài đặt & dọn dẹp)
 
@@ -67,12 +58,6 @@ Hoặc nếu đã clone repo sẵn, chạy trong thư mục repo (tự `git pull
 ```bash
 ./update.sh
 ```
-
-Tùy chọn cho `update.sh`:
-- `--dir <path>`: dùng thư mục repo có sẵn hoặc clone vào `<path>` cố định.
-- `--ref <branch|tag>`: build nhánh hoặc tag cụ thể (mặc định: nhánh hiện tại / `main`).
-- `--allow-dirty`: build thư mục đang có thay đổi chưa commit mà không `git pull`.
-- `--keep-build`: giữ lại thư mục `target/` (không chạy `cargo clean`).
 
 ### Cách 2: Build thủ công bằng Cargo
 
@@ -120,8 +105,6 @@ Cờ CLI, biến môi trường, hoặc `~/.config/phonedrop/config.toml`:
 | `PHONEDROP_LANG` | `vi` / `en` | `en` |
 
 Để đặt biến cho service, bỏ comment các dòng `Environment=` trong `~/.config/systemd/user/phonedrop.service`, rồi chạy `systemctl --user daemon-reload && systemctl --user restart phonedrop.service`.
-
-Đặc tả chi tiết: [docs/](docs/).
 
 ## License
 
