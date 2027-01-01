@@ -252,7 +252,7 @@ impl SettingsWindow {
             let language = LANGUAGE_CHOICES
                 .get(lang_idx)
                 .map(|(l, _)| *l)
-                .unwrap_or(Language::Vi);
+                .unwrap_or_default();
 
             let new_settings = PersistedSettings {
                 edge,

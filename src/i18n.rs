@@ -9,8 +9,8 @@ use crate::config::EdgePosition;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, ValueEnum)]
 pub enum Language {
-    #[default]
     Vi,
+    #[default]
     En,
 }
 
@@ -150,8 +150,8 @@ pub fn overlay_cancel_title(lang: Language) -> &'static str {
 
 pub fn overlay_cancel_subtitle(lang: Language) -> &'static str {
     match lang {
-        Language::Vi => "Thả ở đây, nhấp chuột hoặc bấm Esc để đóng — file gốc được giữ nguyên",
-        Language::En => "Drop here, click, or press Esc to close — original files stay untouched",
+        Language::Vi => "Thả ở đây, nhấp chuột hoặc bấm Esc để đóng",
+        Language::En => "Drop here, click, or press Esc to close",
     }
 }
 
