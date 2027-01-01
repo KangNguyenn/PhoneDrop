@@ -76,7 +76,7 @@ Cờ CLI, biến môi trường, hoặc `~/.config/phonedrop/config.toml`:
 | `PHONEDROP_EDGE` | `bottom` / `top` / `left` / `right` / `none` | `bottom` |
 | `PHONEDROP_EDGE_DELAY_MS` | độ trễ kích hoạt (ms) | `150` |
 | `PHONEDROP_OPACITY` | độ mờ lớp phủ 0.2–1.0 | `1.0` |
-| `PHONEDROP_LANG` | `vi` / `en` | `vi` |
+| `PHONEDROP_LANG` | `vi` / `en` | `en` |
 
 Để đặt biến cho service, bỏ comment các dòng `Environment=` trong `~/.config/systemd/user/phonedrop.service`, rồi chạy `systemctl --user daemon-reload && systemctl --user restart phonedrop.service`.
 
