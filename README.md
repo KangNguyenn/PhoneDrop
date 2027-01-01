@@ -2,7 +2,7 @@
 
 Kéo-thả file và liên kết web từ máy tính Linux sang điện thoại qua [KDE Connect](https://kdeconnect.kde.org/). Kéo nội dung chạm mép màn hình, lớp phủ hiện ra, thả vào vùng gửi là xong.
 
-Không cần `sudo` và không cần quyền group `input`. Dựa trên `wlr-layer-shell` (ưu tiên Niri).
+Không cần `sudo` và không cần quyền group `input`. Dựa trên `wlr-layer-shell` (không hỗ trợ GNOME).
 
 ## Yêu cầu
 
