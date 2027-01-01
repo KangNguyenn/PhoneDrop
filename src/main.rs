@@ -72,12 +72,26 @@ enum Command {
     Settings,
     /// Kiểm tra trạng thái daemon đang chạy
     Status,
-    /// Dừng daemon gọn gàng
-    Quit,
+    /// Khởi động daemon qua systemd user (`systemctl --user start phonedrop.service`)
+    Start,
+    /// Dừng daemon qua systemd user (`systemctl --user stop phonedrop.service`)
+    Stop,
 }
+
+const SYSTEMD_UNIT: &str = "phonedrop.service";
+/// `systemctl` exit code for "unit not found / not installed" (LSB: program is not installed).
+const SYSTEMCTL_UNIT_NOT_FOUND: i32 = 5;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+
+    // Fast-path lifecycle commands delegate to systemd user before touching GTK4 or Tokio.
+    match cli.command {
+        Some(Command::Start) => return run_systemctl("start"),
+        Some(Command::Stop) => return run_systemctl("stop"),
+        _ => {}
+    }
+
     let config = Config::load(cli.edge, cli.edge_delay_ms, cli.opacity, cli.lang);
 
     // Fast-path IPC commands run before initializing GTK4 or Tokio.
@@ -171,7 +185,6 @@ fn main() -> ExitCode {
                     &bg_socket,
                     bg_ui_tx,
                     bg_status,
-                    bg_shutdown_tx,
                     shutdown_rx,
                 )
                 .await;
@@ -296,7 +309,46 @@ fn command_to_ipc(cmd: &Command) -> Option<IpcRequest> {
         Command::Toggle => Some(IpcRequest::Toggle),
         Command::Settings => Some(IpcRequest::Settings),
         Command::Status => Some(IpcRequest::Status),
-        Command::Quit => Some(IpcRequest::Quit),
+        Command::Start | Command::Stop => None,
+    }
+}
+
+/// Runs `systemctl --user <action> phonedrop.service`, inheriting stdout/stderr and
+/// propagating its exit code.
+fn run_systemctl(action: &str) -> ExitCode {
+    let status = match std::process::Command::new("systemctl")
+        .args(["--user", action, SYSTEMD_UNIT])
+        .status()
+    {
+        Ok(status) => status,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            eprintln!(
+                "Không tìm thấy lệnh `systemctl`. `phonedrop {action}` cần systemd user; \
+                 hãy chạy daemon trực tiếp bằng `phonedrop`."
+            );
+            return ExitCode::FAILURE;
+        }
+        Err(err) => {
+            eprintln!("Không chạy được `systemctl --user {action} {SYSTEMD_UNIT}`: {err}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    match status.code() {
+        Some(0) => ExitCode::SUCCESS,
+        Some(code) => {
+            if code == SYSTEMCTL_UNIT_NOT_FOUND {
+                eprintln!(
+                    "Service {SYSTEMD_UNIT} chưa được cài. Hãy chạy `./install.sh` để cài \
+                     systemd user service."
+                );
+            }
+            ExitCode::from(u8::try_from(code).unwrap_or(1))
+        }
+        None => {
+            eprintln!("`systemctl` bị dừng bởi tín hiệu.");
+            ExitCode::FAILURE
+        }
     }
 }
 

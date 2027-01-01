@@ -34,7 +34,6 @@ pub enum IpcRequest {
     Toggle,
     Settings,
     Status,
-    Quit,
 }
 
 impl IpcRequest {
@@ -45,7 +44,6 @@ impl IpcRequest {
             IpcRequest::Toggle => "TOGGLE\n",
             IpcRequest::Settings => "SETTINGS\n",
             IpcRequest::Status => "STATUS\n",
-            IpcRequest::Quit => "QUIT\n",
         }
     }
 
@@ -56,7 +54,6 @@ impl IpcRequest {
             "TOGGLE" => Some(IpcRequest::Toggle),
             "SETTINGS" => Some(IpcRequest::Settings),
             "STATUS" => Some(IpcRequest::Status),
-            "QUIT" => Some(IpcRequest::Quit),
             _ => None,
         }
     }
@@ -191,7 +188,6 @@ pub async fn run_server(
     socket_path: &Path,
     ui_tx: Sender<UiCommand>,
     status: Arc<DaemonStatusState>,
-    shutdown_tx: watch::Sender<bool>,
     mut shutdown_rx: watch::Receiver<bool>,
 ) {
     let listener = match UnixListener::bind(socket_path) {
@@ -212,9 +208,8 @@ pub async fn run_server(
                     Ok((stream, _addr)) => {
                         let tx = ui_tx.clone();
                         let st = Arc::clone(&status);
-                        let sh_tx = shutdown_tx.clone();
                         tokio::spawn(async move {
-                            handle_connection(stream, tx, st, sh_tx).await;
+                            handle_connection(stream, tx, st).await;
                         });
                     }
                     Err(err) => {
@@ -239,7 +234,6 @@ async fn handle_connection(
     stream: UnixStream,
     ui_tx: Sender<UiCommand>,
     status: Arc<DaemonStatusState>,
-    shutdown_tx: watch::Sender<bool>,
 ) {
     let (read_half, mut write_half) = stream.into_split();
     let mut reader = TokioBufReader::new(read_half);
@@ -280,11 +274,6 @@ async fn handle_connection(
             }
         }
         Some(IpcRequest::Status) => status.format_status_line(),
-        Some(IpcRequest::Quit) => {
-            let _ = ui_tx.send(UiCommand::Quit).await;
-            let _ = shutdown_tx.send(true);
-            "OK quitting\n".to_owned()
-        }
         None => format!("ERR unknown command '{}'\n", line.trim()),
     };
 

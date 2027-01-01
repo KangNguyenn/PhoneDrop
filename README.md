@@ -48,7 +48,10 @@ Cấu hình trong `~/.config/phonedrop/` được giữ lại.
 2. Kéo file hoặc link `http(s)` chạm mép màn hình khoảng 150 ms.
 3. Thả ở vùng gửi (25% sát mép) để gửi; thả ở vùng hủy (75%) hoặc nhấn `Esc` để hủy.
 
-CLI: `phonedrop show | hide | toggle | status | settings | quit` (dự phòng khi không dùng được cảm biến mép).
+CLI:
+
+- `phonedrop show | hide | toggle | status | settings`: điều khiển daemon đang chạy qua IPC (dự phòng khi không dùng được cảm biến mép).
+- `phonedrop start | stop`: khởi động / dừng daemon qua systemd user (`systemctl --user start|stop phonedrop.service`).
 
 ## Cấu hình
 
