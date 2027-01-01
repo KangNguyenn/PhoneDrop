@@ -1,80 +1,82 @@
 # PhoneDrop
 
-Kéo-thả file và liên kết web từ máy tính Linux sang điện thoại qua [KDE Connect](https://kdeconnect.kde.org/). Kéo nội dung chạm mép màn hình, lớp phủ hiện ra, thả vào vùng gửi là xong.
+[Tiếng Việt](README.vi.md)
 
-Không cần `sudo` và không cần quyền group `input`. Dựa trên `wlr-layer-shell` (không hỗ trợ GNOME).
+Drag and drop files and web links from your Linux desktop to your phone via [KDE Connect](https://kdeconnect.kde.org/). Drag content to the edge of the screen, wait for the overlay to appear, and drop it into the send zone.
 
-## Yêu cầu
+Requires no `sudo` and no `input` group permissions. Built on `wlr-layer-shell` (GNOME is not supported).
 
-- Runtime: `gtk4`, `gtk4-layer-shell`, `kdeconnect` (đã ghép đôi với điện thoại)
-- Công cụ tải: `curl` (hoặc `wget`) và `tar`
+## Requirements
+
+- Runtime: `gtk4`, `gtk4-layer-shell`, `kdeconnect` (paired with your phone)
+- Download tools: `curl` (or `wget`) and `tar`
 
 Arch: `sudo pacman -S --needed gtk4 gtk4-layer-shell kdeconnect`
 Debian/Ubuntu: `sudo apt-get install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect`
 Fedora: `sudo dnf install -y gtk4 gtk4-layer-shell kde-connect`
 openSUSE: `sudo zypper install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect-kde`
 
-*(Không cần Rust/Cargo hay các gói `-dev` khi cài từ bản phát hành sẵn.)*
+*(Rust/Cargo and `-dev` packages are not required when installing from prebuilt releases.)*
 
-## Cài đặt & Cập nhật (1 lệnh)
+## Install & Update (One-liner)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash
 ```
 
-Chạy lại đúng lệnh này để cập nhật lên bản mới nhất.
+Re-run the same command to update to the latest version.
 
-Script sẽ tự tải binary dựng sẵn (`linux-x86_64`) từ GitHub Releases (kèm kiểm tra `SHA256SUMS`), cài vào `~/.local/bin/phonedrop`, cài service systemd user `phonedrop.service`, rồi enable và restart. Nếu thiếu thư viện runtime (`gtk4`, `gtk4-layer-shell`), script tự nhận diện distro (`arch`, `debian`, `fedora`, `opensuse`) và hỏi xác nhận qua `/dev/tty` trước khi cài bằng `sudo`/`doas`.
+The script downloads the prebuilt binary (`linux-x86_64`) from GitHub Releases (verifying `SHA256SUMS`), installs it to `~/.local/bin/phonedrop`, installs the systemd user service `phonedrop.service`, and enables and restarts it. If runtime libraries (`gtk4`, `gtk4-layer-shell`) are missing, the script auto-detects your distro (`arch`, `debian`, `fedora`, `opensuse`) and prompts via `/dev/tty` before installing them with `sudo`/`doas`.
 
-Tùy chọn:
-- Tự động cài dependencies không cần hỏi: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --install-deps` (hoặc đặt `PHONEDROP_INSTALL_DEPS=1`).
-- Cài một phiên bản cụ thể: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | PHONEDROP_VERSION=v0.2.0 bash`.
-- Tự build từ mã nguồn (dùng cho kiến trúc khác `x86_64` hoặc máy distro cũ; cần `git`, Rust/Cargo, `pkg-config` và các gói `-dev`):
+Options:
+- Auto-install dependencies without prompting: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --install-deps` (or set `PHONEDROP_INSTALL_DEPS=1`).
+- Install a specific version: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | PHONEDROP_VERSION=v0.2.0 bash`.
+- Build from source (for non-`x86_64` architectures or older distros; requires `git`, Rust/Cargo, `pkg-config`, and `-dev` packages):
   ```bash
   curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --from-source
   ```
-  Biến tùy chọn khi build từ nguồn: `PHONEDROP_REPO_URL`, `PHONEDROP_REF` (nhánh/tag).
-- Hoặc chạy `./install.sh` trực tiếp trong thư mục tarball đã giải nén từ GitHub Releases (cài thẳng không cần tải lại).
+  Optional variables when building from source: `PHONEDROP_REPO_URL`, `PHONEDROP_REF` (branch/tag).
+- Or run `./install.sh` directly inside an extracted GitHub Release tarball (installs locally without re-downloading).
 
-Xem trạng thái / log:
+Check status / logs:
 
 ```bash
 systemctl --user status phonedrop.service
 journalctl --user -u phonedrop.service -f
 ```
 
-Nếu service không thấy màn hình: `systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP` rồi restart service.
+If the service cannot find your display: `systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP`, then restart the service.
 
-## Tự build từ mã nguồn
+## Build from Source
 
-Cần `git`, Rust/Cargo (`rustup`), `pkg-config` và các gói phát triển (`-dev`) cho `gtk4`, `gtk4-layer-shell`:
+Requires `git`, Rust/Cargo (`rustup`), `pkg-config`, and development packages (`-dev`) for `gtk4` and `gtk4-layer-shell`:
 
 - Arch: `sudo pacman -S --needed git rust pkgconf gtk4 gtk4-layer-shell`
 - Debian/Ubuntu: `sudo apt-get install -y git cargo pkg-config libgtk-4-dev libgtk4-layer-shell-dev`
 - Fedora: `sudo dnf install -y git cargo pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel`
 - openSUSE: `sudo zypper install -y git cargo pkg-config gtk4-devel gtk4-layer-shell-devel`
 
-### Cách 1: Dùng script `update.sh` (tự clone/pull, build, cài đặt & dọn dẹp)
+### Option 1: Use `update.sh` (auto clone/pull, build, install & clean up)
 
-Chạy trực tiếp từ GitHub (tự clone vào thư mục tạm, build, cài đặt và xóa thư mục tạm):
+Run directly from GitHub (clones into a temporary directory, builds, installs, and removes the temporary directory):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/update.sh | bash
 ```
 
-Hoặc nếu đã clone repo sẵn, chạy trong thư mục repo (tự `git pull --ff-only`, build, cài đặt và `cargo clean`):
+Or if you already cloned the repository, run it inside the repository folder (runs `git pull --ff-only`, builds, installs, and runs `cargo clean`):
 
 ```bash
 ./update.sh
 ```
 
-Tùy chọn cho `update.sh`:
-- `--dir <path>`: dùng thư mục repo có sẵn hoặc clone vào `<path>` cố định.
-- `--ref <branch|tag>`: build nhánh hoặc tag cụ thể (mặc định: nhánh hiện tại / `main`).
-- `--allow-dirty`: build thư mục đang có thay đổi chưa commit mà không `git pull`.
-- `--keep-build`: giữ lại thư mục `target/` (không chạy `cargo clean`).
+Options for `update.sh`:
+- `--dir <path>`: use an existing repository or clone into a fixed `<path>`.
+- `--ref <branch|tag>`: build a specific branch or tag (default: current branch / `main`).
+- `--allow-dirty`: build a working tree with uncommitted changes without running `git pull`.
+- `--keep-build`: keep the `target/` directory (skip `cargo clean`).
 
-### Cách 2: Build thủ công bằng Cargo
+### Option 2: Manual Cargo Build
 
 ```bash
 git clone https://github.com/KangNguyenn/PhoneDrop.git
@@ -86,42 +88,42 @@ systemctl --user daemon-reload && systemctl --user enable --now phonedrop.servic
 cargo clean
 ```
 
-## Gỡ cài đặt
+## Uninstall
 
 ```bash
 ./install.sh --uninstall
-# hoặc
+# or
 curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --uninstall
 ```
 
-Cấu hình trong `~/.config/phonedrop/` được giữ lại.
+Configuration in `~/.config/phonedrop/` is preserved.
 
-## Sử dụng
+## Usage
 
-1. Chọn thiết bị nhận ở biểu tượng khay hệ thống.
-2. Kéo file hoặc link `http(s)` chạm mép màn hình khoảng 150 ms.
-3. Thả ở vùng gửi (25% sát mép) để gửi; thả ở vùng hủy (75%) hoặc nhấn `Esc` để hủy.
+1. Select the target device from the system tray icon.
+2. Drag files or `http(s)` links to the screen edge for ~150 ms.
+3. Drop in the send zone (25% closest to the edge) to send; drop in the cancel zone (75%) or press `Esc` to cancel.
 
 CLI:
 
-- `phonedrop show | hide | toggle | status | settings`: điều khiển daemon đang chạy qua IPC (dự phòng khi không dùng được cảm biến mép).
-- `phonedrop start | stop`: khởi động / dừng daemon qua systemd user (`systemctl --user start|stop phonedrop.service`).
-- `phonedrop enable | disable`: bật / tắt tự khởi động dịch vụ qua systemd user (`systemctl --user enable|disable phonedrop.service`).
+- `phonedrop show | hide | toggle | status | settings`: control the running daemon via IPC (useful as a fallback when edge sensing is unavailable).
+- `phonedrop start | stop`: start / stop the daemon via systemd user (`systemctl --user start|stop phonedrop.service`).
+- `phonedrop enable | disable`: enable / disable autostart via systemd user (`systemctl --user enable|disable phonedrop.service`).
 
-## Cấu hình
+## Configuration
 
-Cờ CLI, biến môi trường, hoặc `~/.config/phonedrop/config.toml`:
+Via CLI flags, environment variables, or `~/.config/phonedrop/config.toml`:
 
-| Biến | Ý nghĩa | Mặc định |
+| Variable | Description | Default |
 |---|---|---|
 | `PHONEDROP_EDGE` | `bottom` / `top` / `left` / `right` / `none` | `bottom` |
-| `PHONEDROP_EDGE_DELAY_MS` | độ trễ kích hoạt (ms) | `150` |
-| `PHONEDROP_OPACITY` | độ mờ lớp phủ 0.2–1.0 | `1.0` |
+| `PHONEDROP_EDGE_DELAY_MS` | activation delay (ms) | `150` |
+| `PHONEDROP_OPACITY` | overlay opacity 0.2–1.0 | `1.0` |
 | `PHONEDROP_LANG` | `vi` / `en` | `en` |
 
-Để đặt biến cho service, bỏ comment các dòng `Environment=` trong `~/.config/systemd/user/phonedrop.service`, rồi chạy `systemctl --user daemon-reload && systemctl --user restart phonedrop.service`.
+To configure variables for the service, uncomment the `Environment=` lines in `~/.config/systemd/user/phonedrop.service`, then run `systemctl --user daemon-reload && systemctl --user restart phonedrop.service`.
 
-Đặc tả chi tiết: [docs/](docs/).
+Detailed specification: [docs/](docs/).
 
 ## License
 
