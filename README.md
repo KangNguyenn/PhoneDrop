@@ -9,8 +9,10 @@ Không cần `sudo` và không cần quyền group `input`. Dựa trên `wlr-lay
 - Runtime: `gtk4`, `gtk4-layer-shell`, `kdeconnect` (đã ghép đôi với điện thoại)
 - Công cụ tải: `curl` (hoặc `wget`) và `tar`
 
-Arch: `sudo pacman -S gtk4 gtk4-layer-shell kdeconnect`
-Debian/Ubuntu: `sudo apt install libgtk-4-1 libgtk4-layer-shell0 kdeconnect`
+Arch: `sudo pacman -S --needed gtk4 gtk4-layer-shell kdeconnect`
+Debian/Ubuntu: `sudo apt-get install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect`
+Fedora: `sudo dnf install -y gtk4 gtk4-layer-shell kde-connect`
+openSUSE: `sudo zypper install -y libgtk-4-1 libgtk4-layer-shell0 kdeconnect-kde`
 
 *(Không cần Rust/Cargo hay các gói `-dev` khi cài từ bản phát hành sẵn.)*
 
@@ -22,9 +24,10 @@ curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.
 
 Chạy lại đúng lệnh này để cập nhật lên bản mới nhất.
 
-Script sẽ tự tải binary dựng sẵn (`linux-x86_64`) từ GitHub Releases (kèm kiểm tra `SHA256SUMS`), cài vào `~/.local/bin/phonedrop`, cài service systemd user `phonedrop.service`, rồi enable và restart. Script không tự chạy `sudo`.
+Script sẽ tự tải binary dựng sẵn (`linux-x86_64`) từ GitHub Releases (kèm kiểm tra `SHA256SUMS`), cài vào `~/.local/bin/phonedrop`, cài service systemd user `phonedrop.service`, rồi enable và restart. Nếu thiếu thư viện runtime (`gtk4`, `gtk4-layer-shell`), script tự nhận diện distro (`arch`, `debian`, `fedora`, `opensuse`) và hỏi xác nhận qua `/dev/tty` trước khi cài bằng `sudo`/`doas`.
 
 Tùy chọn:
+- Tự động cài dependencies không cần hỏi: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --install-deps` (hoặc đặt `PHONEDROP_INSTALL_DEPS=1`).
 - Cài một phiên bản cụ thể: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | PHONEDROP_VERSION=v0.2.0 bash`.
 - Tự build từ mã nguồn (dùng cho kiến trúc khác `x86_64` hoặc máy distro cũ; cần `git`, Rust/Cargo, `pkg-config` và các gói `-dev`):
   ```bash
