@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.0). Defaults to v<version> from Cargo.toml'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install build dependencies and gtk4-layer-shell
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev pkg-config meson ninja-build libwayland-dev libwayland-bin wayland-protocols
+          git clone --depth 1 --branch v1.0.4 https://github.com/wmww/gtk4-layer-shell.git /tmp/gtk4-layer-shell
+          meson setup /tmp/gtk4-layer-shell/build /tmp/gtk4-layer-shell \
+            --prefix=/usr -Dintrospection=false -Dvapi=false -Ddocs=false -Dtests=false -Dexamples=false
+          ninja -C /tmp/gtk4-layer-shell/build
+          sudo ninja -C /tmp/gtk4-layer-shell/build install
+          sudo ldconfig
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Verify libgtk4-layer-shell is first DT_NEEDED entry
+        run: |
+          readelf -d target/release/phonedrop | grep '(NEEDED)'
+          FIRST_NEEDED="$(readelf -d target/release/phonedrop | grep '(NEEDED)' | head -n1)"
+          echo "First NEEDED: $FIRST_NEEDED"
+          echo "$FIRST_NEEDED" | grep -q 'libgtk4-layer-shell.so.0'
+
+      - name: Package release tarball and checksums
+        run: |
+          rm -rf dist stage
+          mkdir -p dist stage
+          install -m 755 target/release/phonedrop stage/phonedrop
+          install -m 644 contrib/phonedrop.service stage/phonedrop.service
+          install -m 755 install.sh stage/install.sh
+          install -m 644 LICENSE stage/LICENSE
+          install -m 644 README.md stage/README.md
+          tar -C stage -czf dist/phonedrop-linux-x86_64.tar.gz \
+            phonedrop phonedrop.service install.sh LICENSE README.md
+          (cd dist && sha256sum phonedrop-linux-x86_64.tar.gz > SHA256SUMS)
+          ls -lh dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            VERSION="$(grep '^version' Cargo.toml | head -n1 | cut -d'"' -f2)"
+            TAG="v${VERSION}"
+          fi
+          echo "Publishing release $TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/phonedrop-linux-x86_64.tar.gz \
+              dist/SHA256SUMS \
+              --clobber
+          else
+            gh release create "$TAG" \
+              dist/phonedrop-linux-x86_64.tar.gz \
+              dist/SHA256SUMS \
+              --title "PhoneDrop $TAG" \
+              --generate-notes
+          fi

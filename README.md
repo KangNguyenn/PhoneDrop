@@ -6,12 +6,13 @@ Không cần `sudo` và không cần quyền group `input`. Dựa trên `wlr-lay
 
 ## Yêu cầu
 
-- `gtk4` và `gtk4-layer-shell` (kèm file dev để build)
-- `kdeconnect`, đã ghép đôi với điện thoại
-- `git` (khi cài bằng curl), Rust/Cargo và `pkg-config` để build
+- Runtime: `gtk4`, `gtk4-layer-shell`, `kdeconnect` (đã ghép đôi với điện thoại)
+- Công cụ tải: `curl` (hoặc `wget`) và `tar`
 
-Arch: `sudo pacman -S gtk4 gtk4-layer-shell kdeconnect git rust`
-Debian/Ubuntu: `sudo apt install libgtk-4-dev libgtk4-layer-shell-dev kdeconnect git cargo pkg-config`
+Arch: `sudo pacman -S gtk4 gtk4-layer-shell kdeconnect`
+Debian/Ubuntu: `sudo apt install libgtk-4-1 libgtk4-layer-shell0 kdeconnect`
+
+*(Không cần Rust/Cargo hay các gói `-dev` khi cài từ bản phát hành sẵn.)*
 
 ## Cài đặt & Cập nhật (1 lệnh)
 
@@ -19,9 +20,18 @@ Debian/Ubuntu: `sudo apt install libgtk-4-dev libgtk4-layer-shell-dev kdeconnect
 curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash
 ```
 
-Hoặc từ bản clone: `./install.sh`. Chạy lại đúng lệnh này để cập nhật.
+Chạy lại đúng lệnh này để cập nhật lên bản mới nhất.
 
-Script sẽ build, cài binary vào `~/.local/bin/phonedrop`, cài service systemd user `phonedrop.service`, rồi enable và restart. Script không tự chạy `sudo`. Biến tùy chọn: `PHONEDROP_REPO_URL`, `PHONEDROP_REF` (nhánh/tag).
+Script sẽ tự tải binary dựng sẵn (`linux-x86_64`) từ GitHub Releases (kèm kiểm tra `SHA256SUMS`), cài vào `~/.local/bin/phonedrop`, cài service systemd user `phonedrop.service`, rồi enable và restart. Script không tự chạy `sudo`.
+
+Tùy chọn:
+- Cài một phiên bản cụ thể: `curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | PHONEDROP_VERSION=v0.2.0 bash`.
+- Tự build từ mã nguồn (dùng cho kiến trúc khác `x86_64` hoặc máy distro cũ; cần `git`, Rust/Cargo, `pkg-config` và các gói `-dev`):
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/install.sh | bash -s -- --from-source
+  ```
+  Biến tùy chọn khi build từ nguồn: `PHONEDROP_REPO_URL`, `PHONEDROP_REF` (nhánh/tag).
+- Hoặc chạy `./install.sh` trực tiếp trong thư mục tarball đã giải nén từ GitHub Releases (cài thẳng không cần tải lại).
 
 Xem trạng thái / log:
 
