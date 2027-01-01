@@ -3,8 +3,6 @@
 Kéo-thả file và liên kết từ máy tính Linux sang điện thoại — nhanh, qua [KDE Connect](https://kdeconnect.kde.org/).
 *Drag and drop files and links from your Linux desktop to your phone via KDE Connect.*
 
-![Overlay wireframe](docs/overlay-wireframe.png)
-
 ## Tính năng / Features
 
 - Kéo file (hoặc link web) chạm mép màn hình → lớp phủ hiện ra: thả ở **vùng gửi** (25% sát mép) để gửi, thả ở **vùng hủy** (75%) để hủy.
