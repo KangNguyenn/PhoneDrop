@@ -1,0 +1,16 @@
+[Unit]
+Description=PhoneDrop - drag and drop files/links to your phone via KDE Connect
+After=graphical-session.target kdeconnect.service
+Wants=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/phonedrop
+Restart=on-failure
+RestartSec=2
+# Optional environment variables:
+# Environment=PHONEDROP_EDGE=bottom
+# Environment=PHONEDROP_EDGE_DELAY_MS=150
+
+[Install]
+WantedBy=graphical-session.target
