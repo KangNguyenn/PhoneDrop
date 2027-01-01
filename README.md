@@ -45,6 +45,47 @@ journalctl --user -u phonedrop.service -f
 
 Nếu service không thấy màn hình: `systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP` rồi restart service.
 
+## Tự build từ mã nguồn
+
+Cần `git`, Rust/Cargo (`rustup`), `pkg-config` và các gói phát triển (`-dev`) cho `gtk4`, `gtk4-layer-shell`:
+
+- Arch: `sudo pacman -S --needed git rust pkgconf gtk4 gtk4-layer-shell`
+- Debian/Ubuntu: `sudo apt-get install -y git cargo pkg-config libgtk-4-dev libgtk4-layer-shell-dev`
+- Fedora: `sudo dnf install -y git cargo pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel`
+- openSUSE: `sudo zypper install -y git cargo pkg-config gtk4-devel gtk4-layer-shell-devel`
+
+### Cách 1: Dùng script `update.sh` (tự clone/pull, build, cài đặt & dọn dẹp)
+
+Chạy trực tiếp từ GitHub (tự clone vào thư mục tạm, build, cài đặt và xóa thư mục tạm):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KangNguyenn/PhoneDrop/main/update.sh | bash
+```
+
+Hoặc nếu đã clone repo sẵn, chạy trong thư mục repo (tự `git pull --ff-only`, build, cài đặt và `cargo clean`):
+
+```bash
+./update.sh
+```
+
+Tùy chọn cho `update.sh`:
+- `--dir <path>`: dùng thư mục repo có sẵn hoặc clone vào `<path>` cố định.
+- `--ref <branch|tag>`: build nhánh hoặc tag cụ thể (mặc định: nhánh hiện tại / `main`).
+- `--allow-dirty`: build thư mục đang có thay đổi chưa commit mà không `git pull`.
+- `--keep-build`: giữ lại thư mục `target/` (không chạy `cargo clean`).
+
+### Cách 2: Build thủ công bằng Cargo
+
+```bash
+git clone https://github.com/KangNguyenn/PhoneDrop.git
+cd PhoneDrop
+cargo build --release
+install -Dm755 target/release/phonedrop ~/.local/bin/phonedrop
+install -Dm644 contrib/phonedrop.service ~/.config/systemd/user/phonedrop.service
+systemctl --user daemon-reload && systemctl --user enable --now phonedrop.service
+cargo clean
+```
+
 ## Gỡ cài đặt
 
 ```bash
