@@ -2,7 +2,7 @@
 
 Kéo-thả file và liên kết web từ máy tính Linux sang điện thoại qua [KDE Connect](https://kdeconnect.kde.org/). Kéo nội dung chạm mép màn hình, lớp phủ hiện ra, thả vào vùng gửi là xong.
 
-Dựa trên `wlr-layer-shell` (không hỗ trợ GNOME).
+Dựa trên `wlr-layer-shell` (không hỗ trợ vùng cảm biến mép màn hình trên GNOME và X11).
 
 ## Yêu cầu
 

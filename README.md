@@ -4,7 +4,7 @@
 
 Drag and drop files and web links from your Linux desktop to your phone via [KDE Connect](https://kdeconnect.kde.org/). Drag content to the edge of the screen, wait for the overlay to appear, and drop it into the send zone.
 
-Built on `wlr-layer-shell` (GNOME is not supported).
+Built on `wlr-layer-shell` (edge sensing is not supported on GNOME or X11).
 
 ## Requirements
 
